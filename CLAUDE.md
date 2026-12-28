@@ -3,7 +3,7 @@
 A polyphonic virtual analog modular synth. C++17 + raylib, physics-based patch
 cables. Ships as a standalone program and as CLAP / VST3 / AU / LV2 plugins.
 
-Thirty-three module types, thirty-eight racks.
+Thirty-three module types, thirty-nine racks.
 
 This file is for the things that are **expensive to re-derive** — the release
 sequence, and the traps that have actually cost a build. It is not a tour of

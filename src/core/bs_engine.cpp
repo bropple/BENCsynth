@@ -2706,6 +2706,75 @@ void presetAxel(Builder &b)
 
 typedef void (*PresetFn)(Builder &);
 
+/* The low house organ that is a bassline and a hook at once.
+ *
+ * Four sines and no filter. The balance is not a guess: it was fitted to the
+ * measured partials of Instatetragrammaton's KorgM1Organ2 preset for Vital
+ * (CC BY 4.0, see NOTICE). The first version was reasoned out instead, had the
+ * fifth far too quiet, and sounded like a different organ.
+ *
+ * The fourth sine is the knock - an octave above the held fifth, on its own
+ * envelope, loud at the start of the note and a third of that shortly after. */
+void presetHouseOrgan(Builder &b)
+{
+    b.row(R1);
+    const int kbd  = b.put("KBD");
+    const int vco1 = b.put("VCO");
+    const int vco2 = b.put("VCO");
+    const int vco3 = b.put("VCO");
+    const int vco4 = b.put("VCO");
+    const int vcaK = b.put("VCA");
+    const int mix  = b.put("MIX");
+
+    b.row(R2);
+    const int envK = b.put("ADSR");
+    const int envA = b.put("ADSR");
+    const int vca  = b.put("VCA");
+    const int cho  = b.put("CHORUS");
+    const int rvb  = b.put("RVB");
+    const int out  = b.put("OUT");
+
+    const int oscs[4] = { vco1, vco2, vco3, vco4 };
+    for (int i = 0; i < 4; i++) b.wire(kbd, KBD_PITCH, oscs[i], VCO_IN_PITCH);
+    b.wire(kbd, KBD_GATE, envK, ADSR_IN_GATE);
+    b.wire(kbd, KBD_GATE, envA, ADSR_IN_GATE);
+    b.wire(kbd, KBD_TRIG, envK, ADSR_IN_TRIG);
+    b.wire(kbd, KBD_TRIG, envA, ADSR_IN_TRIG);
+
+    b.wire(vco1, VCO_SIN, mix, MIX_1);
+    b.wire(vco2, VCO_SIN, mix, MIX_2);
+    b.wire(vco3, VCO_SIN, mix, MIX_3);
+    b.wire(vco4, VCO_SIN, vcaK, VCA_IN);
+    b.wire(envK, ADSR_ENV, vcaK, VCA_IN_CV);
+    b.wire(vcaK, 0, mix, MIX_4);
+
+    b.wire(mix, 0, vca, VCA_IN);
+    b.wire(envA, ADSR_ENV, vca, VCA_IN_CV);
+    b.wire(vca, 0, cho, 0);
+    b.wire(cho, 0, rvb, 0);
+    b.wire(cho, 1, rvb, 1);
+    b.wire(rvb, 0, out, 0);
+    b.wire(rvb, 1, out, 1);
+
+    b.set(kbd,  KBD_VOICES, 8.0f);
+    b.set(vco1, VCO_OCT, -1.0f);
+    b.set(vco3, VCO_COARSE, 7.0f);
+    b.set(vco4, VCO_OCT, 1.0f);  b.set(vco4, VCO_COARSE, 7.0f);
+    b.set(mix,  MIX_1, 0.65f);   b.set(mix, MIX_2, 0.38f);
+    b.set(mix,  MIX_3, 0.78f);   b.set(mix, MIX_4, 0.52f);
+    b.set(vcaK, VCA_GAIN, 0.0f); b.set(vcaK, VCA_RESP, 0.0f);
+    b.set(vca,  VCA_RESP, 0.0f);
+    b.set(envK, ADSR_A, 0.001f); b.set(envK, ADSR_D, 0.45f);
+    b.set(envK, ADSR_S, 0.35f);  b.set(envK, ADSR_R, 0.09f);
+    b.set(envA, ADSR_A, 0.001f); b.set(envA, ADSR_D, 0.30f);
+    b.set(envA, ADSR_S, 1.00f);  b.set(envA, ADSR_R, 0.06f);
+    /* CHORUS: rate, depth, and mix. Width, not wobble. */
+    b.set(cho,  0, 0.33f);       b.set(cho, 1, 0.25f);
+    b.set(cho,  4, 0.35f);
+    b.set(rvb,  RVB_SIZE, 0.45f); b.set(rvb, RVB_MIX, 0.12f);
+    b.set(out,  OUT_LEVEL, 0.17f);
+}
+
 struct PresetEntry { RackPreset info; PresetFn build; };
 
 const PresetEntry PRESETS[] = {
@@ -2789,7 +2858,13 @@ const PresetEntry PRESETS[] = {
 
     { { "GRAND TOUR",   "every module in the set, patched into one instrument", 0,
       "GRAND TOUR\n\nEvery module type in the rack, working at once.\n\nThe signal path is ordinary: three oscillators through a mixer into the ladder, two envelopes, a delay and a reverb. What is not ordinary is everything driving it.\n\nThe keyboard never reaches the oscillators. It reaches an ARP, and the arpeggiator's clock is what plays the rack. That same clock is sent through a MULT to both envelopes AND to the noise module's sample-and-hold, so every arpeggio step also grabs a new random voltage - which an ATT scales down to something musical and sends to the filter's second CV input.\n\nA second LFO bends the delay's TIME, which is why the echoes wow like tape.\n\nTRY: hold a chord and change the ARP's MODE and OCT. Then turn the ATT's AMT 1 to zero and hear the filter stop jumping.\n\nTHE OTHER HALF: the bottom two rows are a second instrument that shares nothing with this one but the output. Turn the CLK's RUN on. A sequence steps, a QUANT rounds it to A minor pentatonic, a SLEW rounds the corners off that, and it strikes a STRING - a real one, modelled, with partials stretched sharp the way a piano's are. From there a SWITCH picks between four sources on a rhythm two clock divisions make by disagreeing through a LOGIC, and what comes out is folded, crushed and run through a CHORUS. An NSEQ rides underneath: the notes themselves advance its steps, and the fourth note of every bar opens the filter harder than its neighbours - per-note expression with nobody touching anything.\n\nTRY: with the clock running, turn the STRING's INHARM from 0 to 1. At the bottom it is a guitar harmonic; halfway it is a piano; at the top it is a bell. That one knob is the difference, and no filter can imitate it." },
-      presetGrandTour }
+      presetGrandTour },
+
+    /* Racks are numbered by position in saved projects and in the demos, so a
+     * new one goes on the end. The menu sorts by name. */
+    { { "HOUSE ORGAN",  "the low 90s house organ, bassline and hook in one", 0,
+      "HOUSE ORGAN\n\nFour sines and no filter. Three of them hold: an octave down, the note, and the fifth above it. The fourth is a higher fifth that is loud when the key goes down and drops away straight after. That one is the knock.\n\nPlay it around C3, one note at a time, short.\n\nTRY: the MIX levels are the drawbars, and 4 is the knock - pull it to zero and the front of every note goes soft. For a bone dry one, take MIX to zero on the CHORUS and the RVB.\n\nAfter Instatetragrammaton's KorgM1Organ2 for Vital (CC BY 4.0)." },
+      presetHouseOrgan }
 };
 
 } /* anonymous namespace */

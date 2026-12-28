@@ -68,6 +68,18 @@ as a fallback, so a build that has lost track of it still comes up.
     licence.
 
 --------------------------------------------------------------------------
+The HOUSE ORGAN rack
+--------------------------------------------------------------------------
+
+Its balance of partials was fitted to measurements of the preset KorgM1Organ2
+for the synthesizer Vital, by Instatetragrammaton. It was rebuilt from
+BENCsynth's own modules; no file or sample from the preset is included.
+
+    https://github.com/instatetragrammaton/Patches
+    Creative Commons Attribution 4.0 International
+    https://creativecommons.org/licenses/by/4.0/
+
+--------------------------------------------------------------------------
 Everything else
 --------------------------------------------------------------------------
 

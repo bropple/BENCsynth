@@ -25,7 +25,7 @@ card.
 Thirty-two module types, eight-voice polyphony carried in the cables
 themselves, a Moog-style ladder filter, a plucked string you can strike, bow or
 blow, a sampler that plays any `.wav`, and a keyboard along the bottom you can
-play with the mouse or with the computer keyboard. Thirty-eight example racks,
+play with the mouse or with the computer keyboard. Thirty-nine example racks,
 each with a panel explaining what it does.
 
 The mascot is **S. Tarr**, who is the program's icon, sits in the header, and
@@ -141,7 +141,7 @@ built-in one needs nothing installed, so a Linux box with neither `zenity` nor
 
 ## The factory racks
 
-`RACKS` in the toolbar replaces everything with one of thirty-eight worked
+`RACKS` in the toolbar replaces everything with one of thirty-nine worked
 examples. Every one has a SCOPE across its output so you can see the waveform,
 and a NOTES panel saying what it is doing and which knob to turn.
 A modular's problem is not that it cannot make a sound, it is that it makes no
@@ -160,7 +160,7 @@ and turn the knob.
 | **DRONE** | the filter is past self-oscillation, so it *is* the oscillator. Makes sound with nothing held down; turn RES down and it stops |
 | **WIND** | noise through a resonant filter and no oscillator anywhere, played from the keyboard |
 
-And six off the dance floor, which are recognisable sounds rather than
+And seven off the dance floor, which are recognisable sounds rather than
 categories — a rack you can hum is a rack you can take apart to find out why:
 
 | | |
@@ -171,6 +171,7 @@ categories — a rack you can hum is a rack you can take apart to find out why:
 | **REESE** | two saws a hair apart, mono and low. Only works in mono — eight voices of it is mud |
 | **TRANCE GATE** | a pad behind a second VCA that a square LFO opens sixteen times a bar. Hold a chord and the rhythm is the LFO's; turn its RATE and the tempo changes |
 | **ORGAN STAB** | house chord stab, a pulse with a saw an octave above |
+| **HOUSE ORGAN** | the low 90s house organ, bassline and hook in one. Four sines and no filter; the fourth is a high fifth that fades as soon as the key is down, and that is the knock |
 
 And twelve that each exist to show one trick — an oscillator used as a
 modulator, a filter inside a delay's feedback path, an amplifier with its gain
