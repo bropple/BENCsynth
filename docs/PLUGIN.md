@@ -383,9 +383,11 @@ raylib and `<windows.h>` both define `Rectangle`, `CloseWindow` and
 precisely the USER functions `SetParent` needs. So the two headers never share
 a translation unit and a `void *` crosses between them.
 
-X11 and Cocoa remain floating. XEmbed and cross-process `NSView` embedding are
-the outstanding work there, and claiming support without them produces a window
-the host cannot place.
+On X11 the same thing is done with `XReparentWindow`, which also crosses process
+boundaries. The window has to be created hidden and shown only once it is inside
+the host's: if a window manager ever manages it as a top-level, KWin on Wayland
+puts it back at its old centred position after the reparent, and the rack sits
+far down and right inside the FX window.
 
 Embedding is also most of what a VST3 needs, since `IPlugView` has no floating
 mode at all — so this was the work that route wanted anyway.

@@ -665,6 +665,11 @@ int main(int argc, char **argv)
      * desktop app conventions beside the style guide. */
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
     if (embedParent) SetConfigFlags(FLAG_WINDOW_UNDECORATED);
+#if defined(__linux__)
+    /* Hidden until it is inside the host's window, so that no window manager
+     * ever takes it for a top-level and places it. See bs_embed_window. */
+    if (embedParent) SetConfigFlags(FLAG_WINDOW_HIDDEN);
+#endif
     if (fbMode)      SetConfigFlags(FLAG_WINDOW_HIDDEN);
     InitWindow(WIN_W, WIN_H, "BENCsynth");
     /* Again, after the fact. The config flag is a hint given before the window
@@ -778,6 +783,9 @@ int main(int argc, char **argv)
             bs::bs_embed_window(GetWindowHandle(), embedParent,
                                 (int)(w ? w : (uint32_t)WIN_W),
                                 (int)(h ? h : (uint32_t)WIN_H));
+#if defined(__linux__)
+            ClearWindowState(FLAG_WINDOW_HIDDEN);   /* raylib's own idea of it */
+#endif
         }
     }
 

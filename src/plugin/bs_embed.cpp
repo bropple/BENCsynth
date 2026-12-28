@@ -44,8 +44,17 @@ void bs_embed_window(void *child, uint64_t parent, int w, int h)
     const Window win = glfwGetX11Window(child);
     if (!dpy || !win) return;
 
+    /* Out of the window manager's hands first. The caller creates the window
+     * hidden so that one never manages it, and withdrawing covers a backend
+     * that mapped it anyway: under KWin on Wayland a managed window that is
+     * reparented is put back at the position it had as a top-level, which is
+     * centred on the screen - so the rack sat far down and right inside the
+     * host's panel, with garbage in the part it did not cover. */
+    XWithdrawWindow(dpy, win, DefaultScreen(dpy));
+    XSync(dpy, False);
     XReparentWindow(dpy, win, (Window)parent, 0, 0);
-    XResizeWindow(dpy, win, (unsigned)(w > 0 ? w : 1), (unsigned)(h > 0 ? h : 1));
+    XMoveResizeWindow(dpy, win, 0, 0,
+                      (unsigned)(w > 0 ? w : 1), (unsigned)(h > 0 ? h : 1));
     XMapWindow(dpy, win);
     /* Or the reparent sits in the queue until something else happens to flush
      * it, which looks like an embed that worked once every few tries. */
@@ -65,7 +74,9 @@ void bs_embed_resize(void *child, int w, int h)
     Display *dpy = (Display *)glfwGetX11Display();
     const Window win = glfwGetX11Window(child);
     if (!dpy || !win) return;
-    XResizeWindow(dpy, win, (unsigned)(w > 0 ? w : 1), (unsigned)(h > 0 ? h : 1));
+    /* The origin as well as the size: a child fills its parent from 0,0. */
+    XMoveResizeWindow(dpy, win, 0, 0,
+                      (unsigned)(w > 0 ? w : 1), (unsigned)(h > 0 ? h : 1));
     XFlush(dpy);
 #else
     (void)child; (void)w; (void)h;
